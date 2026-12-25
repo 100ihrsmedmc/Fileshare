@@ -37,9 +37,30 @@
 إذا أحد وعدك بتطبيق يعمل هذا، فهو إمّا يشتغل على أجهزة مروّتة (root/jailbreak) أو
 يعرض عليك شيئاً غير الذي تظنه.
 
-### الحل اللي مبني فعلاً
+### وضع الواير: فلاشة أو SSD
 
-نفس الفكرة، بدون كيبل: الهاتفان يتكلمان مباشرة عبر الواي فاي/الهوت سبوت.
+هذا هو أقرب شي لفكرتك الأصلية: الجهاز الوسيط اللي يحمل الملفات هو **فلاشة USB-C أو SSD
+خارجي** — نفس الدور اللي كنت تريد الهاتف يحاكيه، بس بشكل مادي يسمح به النظامان.
+
+1. الهاتف المرسل: تبويب **واير** ← «اختر ملفات واحفظها على الفلاشة» ← من نافذة المشاركة اختر
+   **حفظ في الملفات** ← اضغط على الفلاشة/الـSSD.
+2. افصل الفلاشة وحطّها بالهاتف الثاني.
+3. الهاتف المستلم: تبويب **واير** ← «استورد من الفلاشة» ← اختر الملفات. تنحفظ في مجلد
+   التطبيق وتظهر في **السجل**.
+
+| التفصيل | ملاحظة |
+| --- | --- |
+| أنواع الملفات | أي ملف، أي حجم. FAT32 يحد الملف بـ٤GB؛ استخدم exFAT للحرية الكاملة. |
+| آيفون | USB-C (آيفون 15 وأعلى) أو محوّل الكاميرا لأجهزة Lightning. |
+| متطلبات | لا جيلبريك، لا روت، لا إنترنت، لا حساب. |
+| ليش التطبيق ما يكتب على الفلاشة بنفسه؟ | النظامان يمنعان على التطبيقات الوصول المباشر لحجم USB (خصوصاً iOS)؛ فالملفات تمر عبر نافذة الحفظ/الفتح الرسمية. أضمن وأأمن، وبدون صلاحيات خطرة. |
+
+> الصور والفيديو فقط: تكدر أيضاً توصّل الآيفون بأندرويد بكيبل OTG وتستوردها من مجلد
+> الكاميرا مباشرة — هذه حالة يدعمها النظامان، لكنها للصور والفيديو فقط.
+
+### الوضع الثاني: بدون كيبل (واي فاي أو هوت سبوت)
+
+الهاتفان يتكلمان مباشرة عبر الشبكة المحلية.
 
 1. شغّل نقطة اتصال على أحد الهاتفين (أندرويد أسهل)، أو وصّل الهاتفين على نفس الواي فاي.
 2. افتح `Fileshare` على الهاتفين.
@@ -107,6 +128,28 @@ resumable chunked transfers.
 | Android pretends to be a USB drive | UMS requires root, `configfs` writes and kernel gadget drivers. A Play Store app cannot do it. Modern Android exposes MTP/PTP to a **computer**, never as a hard disk. |
 | Transferring *apps* across platforms | An APK is an Android binary, an IPA is an iOS binary. Neither can be installed on the other platform. The files can be copied as data, nothing more. |
 | What a cable really does | Phone → computer: MTP on Android, Files app / Finder on iPhone (file sharing is enabled for this app). Phone → phone over a cable: not supported by either OS. |
+
+### Cable mode: a USB stick or SSD
+
+This is the closest working version of your original idea: the device that carries the
+files is a **USB-C stick or external SSD** — the role you wanted the phone to emulate, but
+physical, which both operating systems allow.
+
+1. Sender: **USB** tab → "Pick files and save to drive" → in the share sheet choose
+   **Save to Files** → tap the drive.
+2. Unplug the drive and move it to the other phone.
+3. Receiver: **USB** tab → "Import from drive" → pick files. They land in the app folder
+   and show up in **History**.
+
+| Detail | Note |
+| --- | --- |
+| File types | Anything, any size. FAT32 caps a file at 4 GB; use exFAT to avoid that. |
+| iPhone | USB-C (iPhone 15 and later) or the camera adapter on Lightning phones. |
+| Needs | No jailbreak, no root, no internet, no account. |
+| Why the app does not write the drive itself | Both systems deny apps direct access to a USB volume (iOS especially), so files go through the official save/open sheet. Safer, and no scary permissions. |
+
+> Photos and videos only: you can also plug the iPhone into an Android phone with an OTG
+> cable and import them from the camera folder — supported by both systems, media only.
 
 ### What this app actually does
 

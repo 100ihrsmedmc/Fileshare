@@ -99,8 +99,10 @@ class TransferClient {
     if (offset > total) offset = 0;
     onProgress?.call(offset);
     final raf = await file.open();
+    var sent = false;
     try {
-      while (offset < total) {
+      // Empty files still need one request, otherwise nothing ever lands.
+      while (offset < total || (!sent && total == 0)) {
         if (isCanceled?.call() ?? false) throw TransferCanceled();
         final length = math.min(Proto.chunkSize, total - offset);
         await raf.setPosition(offset);
@@ -127,6 +129,7 @@ class TransferClient {
         offset = (decoded['received'] as num?)?.toInt() ?? offset + length;
         onProgress?.call(offset);
         if (decoded['done'] == true) return;
+        sent = true;
       }
     } finally {
       await raf.close();

@@ -20,6 +20,7 @@ class ReceivePage extends StatefulWidget {
 
 class _ReceivePageState extends State<ReceivePage> {
   JoinLink? _link;
+  Uri? _webUri;
   String _linkKey = '';
 
   void _syncLink(AppController controller) {
@@ -28,6 +29,9 @@ class _ReceivePageState extends State<ReceivePage> {
     _linkKey = key;
     controller.buildJoinLink().then((link) {
       if (mounted) setState(() => _link = link);
+    });
+    controller.buildWebUri().then((uri) {
+      if (mounted) setState(() => _webUri = uri);
     });
   }
 
@@ -182,6 +186,78 @@ class _ReceivePageState extends State<ReceivePage> {
                       color: AppColors.muted,
                       fontSize: 12,
                       height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (_webUri != null) ...[
+            const SizedBox(height: 12),
+            GlassCard(
+              borderColor: AppColors.cyan.withValues(alpha: 0.22),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: QrImageView(
+                      data: _webUri.toString(),
+                      version: QrVersions.auto,
+                      size: 88,
+                      gapless: true,
+                      backgroundColor: Colors.white,
+                      eyeStyle: const QrEyeStyle(
+                        eyeShape: QrEyeShape.square,
+                        color: Color(0xFF070A0F),
+                      ),
+                      dataModuleStyle: const QrDataModuleStyle(
+                        dataModuleShape: QrDataModuleShape.square,
+                        color: Color(0xFF070A0F),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.public,
+                              size: 14,
+                              color: AppColors.cyan,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              strings.browserAccess,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          strings.browserAccessHint,
+                          style: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 11,
+                            height: 1.45,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        SelectableText(
+                          _webUri.toString(),
+                          style: monoStyle(size: 11, color: AppColors.cyan),
+                        ),
+                      ],
                     ),
                   ),
                 ],

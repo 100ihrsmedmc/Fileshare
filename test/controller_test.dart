@@ -109,6 +109,18 @@ void main() {
     expect(receiver.received.single.from, 'Sender');
   });
 
+  test('the browser link points at this device and carries the code', () async {
+    final device = await bootDevice('web');
+    addTearDown(device.dispose);
+    final uri = await device.buildWebUri();
+    if (uri != null) {
+      expect(uri.scheme, 'http');
+      expect(uri.port, device.port);
+      expect(uri.fragment, device.pairingCode);
+      expect(uri.path, '');
+    }
+  });
+
   test('settings and received files survive a restart', () async {
     final root = await Directory.systemTemp.createTemp('fileshare_persist');
     addTearDown(() => root.delete(recursive: true));

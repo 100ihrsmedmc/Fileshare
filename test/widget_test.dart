@@ -35,7 +35,11 @@ void main() {
     await tester.pumpWidget(FileshareApp(controller: controller));
     await tester.pump(const Duration(milliseconds: 60));
 
-    expect(find.text('Fileshare'), findsWidgets);
+    expect(find.text('Why a drive?'), findsOneWidget);
+    expect(find.text('USB'), findsWidgets);
+
+    await tester.tap(find.text('Send').last);
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Nearby devices'), findsOneWidget);
 
     await tester.tap(find.text('Receive').last);
@@ -56,7 +60,7 @@ void main() {
     expect(controller.settings.arabic, isTrue);
 
     // Every tab has to lay out cleanly in RTL too; an overflow fails the test.
-    for (final label in ['إرسال', 'استقبال', 'السجل', 'الإعدادات']) {
+    for (final label in ['واير', 'إرسال', 'استقبال', 'السجل', 'الإعدادات']) {
       await tester.tap(find.text(label).last);
       await tester.pump(const Duration(milliseconds: 400));
       expect(tester.takeException(), isNull);

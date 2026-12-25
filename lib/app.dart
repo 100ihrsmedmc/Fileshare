@@ -6,6 +6,7 @@ import 'ui/history_page.dart';
 import 'ui/receive_page.dart';
 import 'ui/send_page.dart';
 import 'ui/settings_page.dart';
+import 'ui/usb_page.dart';
 import 'ui/widgets.dart';
 
 class FileshareApp extends StatelessWidget {
@@ -56,6 +57,7 @@ class _RootScaffoldState extends State<RootScaffold> {
           IndexedStack(
             index: _index,
             children: const [
+              UsbPage(),
               SendPage(),
               ReceivePage(),
               HistoryPage(),
@@ -68,6 +70,10 @@ class _RootScaffoldState extends State<RootScaffold> {
         selectedIndex: _index,
         onDestinationSelected: (value) => setState(() => _index = value),
         destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.usb),
+            label: strings.tabUsb,
+          ),
           NavigationDestination(
             icon: const Icon(Icons.near_me_outlined),
             selectedIcon: const Icon(Icons.near_me),

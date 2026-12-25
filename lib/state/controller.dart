@@ -11,6 +11,7 @@ import '../net/client.dart';
 import '../net/discovery.dart';
 import '../net/protocol.dart';
 import '../net/server.dart';
+import '../usb/drive.dart';
 
 class AppPaths {
   AppPaths({required this.supportDir, required this.receivedDir});
@@ -205,6 +206,32 @@ class AppController extends ChangeNotifier {
       port: port,
       code: pairingCode,
       deviceName: settings.deviceName,
+    );
+  }
+
+  DriveBridge get drive => DriveBridge(inboxDir: paths.receivedDir);
+
+  /// Cable workflow: bring files in from a USB stick or SSD.
+  Future<int> importFromDrive(List<String> paths) async {
+    final landed = await drive.importAll(paths);
+    if (landed.isEmpty) return 0;
+    _received.insertAll(0, landed);
+    await _save();
+    _notify();
+    return landed.length;
+  }
+
+  /// Link for Safari/Chrome on another phone. The code rides in the fragment so
+  /// it never reaches the server as part of a request.
+  Future<Uri?> buildWebUri() async {
+    await _refreshPrimaryAddress();
+    final host = _primaryAddress;
+    if (host == null) return null;
+    return Uri(
+      scheme: 'http',
+      host: host,
+      port: port,
+      fragment: pairingCode,
     );
   }
 

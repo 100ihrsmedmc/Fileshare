@@ -5,6 +5,7 @@ import 'dart:io';
 import '../core/file_utils.dart';
 import '../core/models.dart';
 import 'protocol.dart';
+import 'web_ui.dart';
 
 sealed class ServerEvent {
   const ServerEvent();
@@ -138,6 +139,10 @@ class TransferServer {
       final path = request.uri.path;
       if (path == Proto.pathInfo) return await _handleInfo(request);
       if (path == Proto.pathUnlock) return await _handleUnlock(request);
+      if (path == '/' || path == '/index.html') {
+        await _drain(request);
+        return await _handleWebPage(request);
+      }
       if (!_isAuthorized(request)) {
         await _drain(request);
         return await _json(request, HttpStatus.unauthorized, {'error': 'unauthorized'});
@@ -164,10 +169,20 @@ class TransferServer {
   }
 
   bool _isAuthorized(HttpRequest request) {
-    final token = request.headers.value(Proto.hToken);
+    final token = request.headers.value(Proto.hToken) ??
+        request.uri.queryParameters['token'];
     if (token != null && _tokens.contains(token)) return true;
-    final code = request.headers.value(Proto.hCode);
+    final code = request.headers.value(Proto.hCode) ??
+        request.uri.queryParameters['code'];
     return code != null && code == pairingCode;
+  }
+
+  Future<void> _handleWebPage(HttpRequest request) async {
+    final response = request.response
+      ..statusCode = HttpStatus.ok
+      ..headers.contentType = ContentType.html
+      ..write(buildWebUi(deviceName: deviceName, appVersion: 'v${Proto.version}'));
+    await response.close();
   }
 
   Future<void> _handleInfo(HttpRequest request) async {
@@ -279,7 +294,7 @@ class TransferServer {
     } finally {
       await sink.close();
     }
-    if (total > 0 && written >= total) {
+    if (written >= total) {
       final target = await uniqueFile(inboxDir, name);
       await part.rename(target.path);
       _announced.remove(id);

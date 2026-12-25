@@ -11,6 +11,36 @@ class Strings {
   String get tagline =>
       _t('Same network. No internet.', 'نفس الشبكة. بدون إنترنت.');
   String get tabSend => _t('Send', 'إرسال');
+  String get tabUsb => _t('USB', 'واير');
+  String get usbSubtitle => _t(
+        'Cable plus a flash drive or SSD. No network, no internet.',
+        'كيبل + فلاشة أو SSD. بلا شبكة وبلا إنترنت.',
+      );
+  String get usbWhyTitle => _t('Why a drive?', 'ليش فلاشة؟');
+  String get usbWhyBody => _t(
+        'A phone cannot act as a USB disk: iOS exposes no device-mode API and Android mass storage needs root. So the drive takes that role — it carries the files while you move the cable from one phone to the other. Any file, any size, nothing leaves your hands.',
+        'الهاتف ما يتحوّل قرص USB: آيفون ما عنده واجهة برمجية لهذا، ووضع التخزين في أندرويد يحتاج روت. فالفلاشة تلعب هذا الدور — تحمل الملفات وأنت تنقل الكيبل من هاتف لآخر. أي ملف وأي حجم، وما يطلع شي من يدك.',
+      );
+  String get usbStepExport => _t('Step 1 · Save onto the drive', 'الخطوة ١ · احفظ على الفلاشة');
+  String get usbStepExportHint => _t(
+        'Pick the files, then choose "Save to Files" and tap your USB drive or SSD.',
+        'اختر الملفات، وبعدها «حفظ في الملفات» واضغط على الفلاشة أو الـSSD.',
+      );
+  String get usbExportAction => _t('Pick files and save to drive', 'اختر ملفات واحفظها على الفلاشة');
+  String get usbStepImport => _t('Step 2 · Import from the drive', 'الخطوة ٢ · استورد من الفلاشة');
+  String get usbStepImportHint => _t(
+        'Plug the drive into this phone and pick the files you want.',
+        'وصّل الفلاشة بهذا الهاتف واختر الملفات اللي تريدها.',
+      );
+  String get usbImportAction => _t('Import from drive', 'استورد من الفلاشة');
+  String get usbNothingNew => _t('Nothing new on the drive', 'ما في شي جديد بالفلاشة');
+  String usbImported(int count) =>
+      _t('Imported $count file(s)', 'تم استيراد $count ملف');
+  String get usbPhotosTip => _t(
+        'Photos and videos only: you can also plug the iPhone into an Android phone with an OTG cable and import them straight from the camera folder.',
+        'صور وفيديو فقط: تكدر أيضاً توصّل الآيفون بهاتف أندرويد بكيبل OTG وتستوردها مباشرة من مجلد الكاميرا.',
+      );
+
   String get tabReceive => _t('Receive', 'استقبال');
   String get tabHistory => _t('History', 'السجل');
   String get tabSettings => _t('Settings', 'الإعدادات');
@@ -45,6 +75,13 @@ class Strings {
         'Scan this with Fileshare on the other phone to pair instantly.',
         'اقرأ هذا الباركود بتطبيق Fileshare في الهاتف الآخر للاقتران فوراً.',
       );
+
+  String get browserAccess => _t('No app needed', 'بدون تطبيق');
+  String get browserAccessHint => _t(
+        'Scan this with the Camera app on an iPhone and Safari opens: send and receive files without installing anything.',
+        'اقرأ هذا الباركود بكاميرا الآيفون، يفتح Safari مباشرة: ترسل وتستقبل ملفات بدون تثبيت أي تطبيق.',
+      );
+  String get openInBrowser => _t('Open in browser', 'فتح في المتصفح');
 
   String get scanQr => _t('Scan QR', 'قراءة باركود');
   String get joinByAddress => _t('Join by address', 'الانضمام بعنوان');

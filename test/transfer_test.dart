@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -181,6 +182,91 @@ void main() {
 
     expect(started, ['photo.jpg']);
     expect(finished, ['photo.jpg']);
+  });
+
+  group('browser access (no app on the other phone)', () {
+    Future<HttpClientResponse> get(String path) async {
+      final http = HttpClient();
+      addTearDown(() => http.close(force: true));
+      final request =
+          await http.getUrl(Uri.parse('http://127.0.0.1:${server.port}$path'));
+      return request.close();
+    }
+
+    Future<String> unlockToken() async {
+      final http = HttpClient();
+      addTearDown(() => http.close(force: true));
+      final request =
+          await http.postUrl(Uri.parse('http://127.0.0.1:${server.port}/api/v1/unlock'));
+      final payload = utf8.encode(jsonEncode({'code': '123456'}));
+      request.headers.contentType = ContentType.json;
+      request.contentLength = payload.length;
+      request.add(payload);
+      final response = await request.close();
+      final body = await response.transform(utf8.decoder).join();
+      return (jsonDecode(body) as Map<String, dynamic>)['token'] as String;
+    }
+
+    test('the page is served without a code', () async {
+      final response = await get('/');
+      expect(response.statusCode, HttpStatus.ok);
+      expect(response.headers.contentType?.mimeType, 'text/html');
+      final html = await response.transform(utf8.decoder).join();
+      expect(html, contains('Fileshare'));
+      expect(html, contains('Test Phone'));
+      expect(html, contains("API = '/api/v1'"));
+      expect(html, contains('x-fileshare-token'));
+      expect(html, contains('type="file"'));
+      expect(html, contains('dir="rtl"'));
+    });
+
+    test('shared files download with the token in the url', () async {
+      final source = File('${uploads.path}/menu.pdf')
+        ..writeAsBytesSync(randomBytes(64 * 1024, 5));
+      server.addToOutbox(source);
+      final client = newClient();
+      addTearDown(client.close);
+      await client.unlock('123456');
+      final item = (await client.outbox()).single;
+
+      final token = await unlockToken();
+      final response = await get('/api/v1/download?id=${item.id}&token=$token');
+      expect(response.statusCode, HttpStatus.ok);
+      final bytes = await response.fold<List<int>>(
+        <int>[],
+        (acc, chunk) => acc..addAll(chunk),
+      );
+      expect(bytes, source.readAsBytesSync());
+    });
+
+    test('the pairing code alone is enough for a download', () async {
+      final source = File('${uploads.path}/photo.jpg')
+        ..writeAsBytesSync(randomBytes(4096, 9));
+      server.addToOutbox(source);
+      final client = newClient();
+      addTearDown(client.close);
+      await client.unlock('123456');
+      final item = (await client.outbox()).single;
+
+      final response = await get('/api/v1/download?id=${item.id}&code=123456');
+      expect(response.statusCode, HttpStatus.ok);
+      await response.drain<void>();
+
+      final denied = await get('/api/v1/download?id=${item.id}&code=000000');
+      expect(denied.statusCode, HttpStatus.unauthorized);
+      await denied.drain<void>();
+    });
+
+    test('an empty file still lands', () async {
+      final source = File('${uploads.path}/empty.txt')..writeAsBytesSync([]);
+      final client = newClient();
+      addTearDown(client.close);
+      await client.unlock('123456');
+      await client.upload(file: source, name: 'empty.txt');
+      final landed = File('${inbox.path}/empty.txt');
+      expect(landed.existsSync(), isTrue);
+      expect(landed.lengthSync(), 0);
+    });
   });
 
   test('the pairing code can be rotated, dropping old tokens', () async {
