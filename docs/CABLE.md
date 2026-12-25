@@ -30,6 +30,20 @@
 (مثل Files by Google / My Files)، ويظهر الآيفون كـ«كاميرا» مع DCIM. انسخ.
 
 ### 2) أي ملف يستطيع الآيفون مشاركته، من داخل الأندرويد (Termux، بلا روت)
+
+المستودع فيه سكربت جاهز يغلّف كل الخطوات: `tool/iphone-cable.sh`
+
+```bash
+# داخل Termux (من F-Droid)
+./iphone-cable.sh setup     # تثبيت الأدوات مرة واحدة
+./iphone-cable.sh grant     # منح Termux وصول USB للآيفون
+./iphone-cable.sh pair      # اضغط Trust على الآيفون
+./iphone-cable.sh photos ~/Pictures/iPhone        # سحب كل الصور والفيديو
+./iphone-cable.sh to-app ~/Download/report.pdf    # إرسال ملف إلى تطبيق Fileshare على الآيفون
+./iphone-cable.sh from-app /report.pdf ./         # سحب ملف من مجلد التطبيق
+```
+
+والأوامر الخام لو تريد تسويها يدوياً:
 Termux من F-Droid (ليس من Play)، وبعدين:
 
 ```bash
