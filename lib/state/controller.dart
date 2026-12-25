@@ -304,8 +304,8 @@ class AppController extends ChangeNotifier {
   Future<void> sendStagedTo(Peer peer, {String? code}) async {
     final paths = stagedFiles.map((item) => item.path).toList(growable: false);
     if (paths.isEmpty) return;
-    await sendPathsTo(peer, paths, code: code);
-    clearStaged();
+    final ok = await sendPathsTo(peer, paths, code: code);
+    if (ok) clearStaged();
   }
 
   Future<bool> sendPathsTo(Peer peer, List<String> paths, {String? code}) async {
