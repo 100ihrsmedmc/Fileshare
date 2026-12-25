@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/theme.dart';
 import 'state/controller.dart';
+import 'ui/cable_page.dart';
 import 'ui/history_page.dart';
 import 'ui/receive_page.dart';
 import 'ui/send_page.dart';
@@ -57,6 +58,7 @@ class _RootScaffoldState extends State<RootScaffold> {
           IndexedStack(
             index: _index,
             children: const [
+              CablePage(),
               UsbPage(),
               SendPage(),
               ReceivePage(),
@@ -70,6 +72,10 @@ class _RootScaffoldState extends State<RootScaffold> {
         selectedIndex: _index,
         onDestinationSelected: (value) => setState(() => _index = value),
         destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.cable),
+            label: strings.tabCable,
+          ),
           NavigationDestination(
             icon: const Icon(Icons.usb),
             label: strings.tabUsb,

@@ -16,6 +16,36 @@ class Strings {
         'Cable plus a flash drive or SSD. No network, no internet.',
         'كيبل + فلاشة أو SSD. بلا شبكة وبلا إنترنت.',
       );
+  String get tabCable => _t('Cable', 'كيبل');
+  String get iphoneCableTitle => _t('iPhone over the cable', 'الآيفون بالكيبل');
+  String get iphoneCableSubtitle => _t(
+        'Pull photos and videos off an iPhone with a USB-C or OTG cable. No internet, no pairing, no jailbreak.',
+        'اسحب الصور والفيديو من الآيفون بكيبل USB-C أو OTG. بلا إنترنت، بلا إقران، بلا جيلبريك.',
+      );
+  String get cableScan => _t('Find the iPhone', 'ابحث عن الآيفون');
+  String get cableScanning => _t('Looking for a device…', 'جاري البحث عن جهاز…');
+  String get cableNoDevices => _t(
+        'No device yet. Plug the iPhone in, unlock it, then tap Find again.',
+        'ما في جهاز. وصّل الآيفون، افتح شاشته، واضغط «ابحث» مرة ثانية.',
+      );
+  String get cableAndroidOnly => _t(
+        'Reading an iPhone needs Android USB host mode, so this tab works on the Android build. On iPhone use the USB tab with a drive.',
+        'قراءة الآيفون تحتاج وضع USB Host، فالتبويب يشتغل بنسخة أندرويد. على الآيفون استخدم تبويب «واير» مع فلاشة.',
+      );
+  String get cableAllowHint => _t(
+        'Keep the iPhone unlocked and tap "Allow" when it asks for photo access.',
+        'خلّي شاشة الآيفون مفتوحة واضغط «السماح» لما يسأل عن الصور.',
+      );
+  String cableConnected(String name) => _t('Connected: $name', 'متصل: $name');
+  String cableFound(int count) => _t('$count photo/video found', 'لقيت $count صورة/فيديو');
+  String get cablePull => _t('Copy everything to this phone', 'انسخ كل شي على هذا الهاتف');
+  String get cablePulling => _t('Copying…', 'جاري النسخ…');
+  String cableProgress(int index, int count, String name) =>
+      _t('$index of $count · $name', '$index من $count · $name');
+  String cableCopied(int count) => _t('Copied $count file(s)', 'تم نسخ $count ملف');
+  String get cableNothing => _t('The iPhone has no new photos', 'ما في صور جديدة بالآيفون');
+  String cableFailed(String message) => _t('Failed: $message', 'فشل: $message');
+  String get cableDisconnect => _t('Disconnect', 'افصل');
   String get usbWhyTitle => _t('Why a drive?', 'ليش فلاشة؟');
   String get usbWhyBody => _t(
         'A phone cannot act as a USB disk: iOS exposes no device-mode API and Android mass storage needs root. So the drive takes that role — it carries the files while you move the cable from one phone to the other. Any file, any size, nothing leaves your hands.',

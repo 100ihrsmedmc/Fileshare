@@ -211,6 +211,18 @@ class AppController extends ChangeNotifier {
 
   DriveBridge get drive => DriveBridge(inboxDir: paths.receivedDir);
 
+  /// Cable workflow: files pulled off an iPhone over USB.
+  DriveBridge get cable => DriveBridge(inboxDir: paths.receivedDir, label: 'iPhone');
+
+  Future<int> importFromCable(List<String> paths) async {
+    final landed = await cable.importAll(paths);
+    if (landed.isEmpty) return 0;
+    _received.insertAll(0, landed);
+    await _save();
+    _notify();
+    return landed.length;
+  }
+
   /// Cable workflow: bring files in from a USB stick or SSD.
   Future<int> importFromDrive(List<String> paths) async {
     final landed = await drive.importAll(paths);
