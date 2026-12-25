@@ -90,12 +90,13 @@
 
 ### التثبيت
 
+
 **أندرويد:** نزّل `Fileshare-android.apk` من صفحة Releases وثبّته (اسمح بتثبيت من مصدر غير معروف).
 الحد الأدنى: أندرويد 7.
 
-**آيفون:** بناء IPA موقّع يحتاج حساب Apple ومفاتيح توقيع، ولا يمكن إنتاجه خارج macOS.
-المستودع يتضمن مسار بناء جاهز (GitHub Actions على macOS) ينتج `Fileshare-ios-unsigned.ipa`،
-وثبّته على جهازك بـ AltStore أو Sideloadly أو Xcode بحسابك. التطبيق يعمل بدون أي خدمة سحابية.
+**آيفون:** نزّل `Fileshare-ios-unsigned-1.2.0.ipa` من صفحة الإصدارات. الملف **غير موقّع**،
+فوقّعه بحساب آبل مجاني عبر Sideloadly (٧ أيام) أو بحساب مطوّر (سنة). الخطوات كاملة:
+**[docs/INSTALL-IOS.md](docs/INSTALL-IOS.md)**.
 
 ### الأمان والخصوصية
 
@@ -181,9 +182,9 @@ installed there (allow unknown sources). An APK on iOS or an IPA on Android stay
 ### Install
 
 - **Android:** grab `Fileshare-android.apk` from Releases and sideload it (Android 7+).
-- **iOS:** a signed IPA needs an Apple account and signing identities, and cannot be produced
-  outside macOS. The repo ships a macOS GitHub Actions job that produces
-  `Fileshare-ios-unsigned.ipa`; install it on your own device with AltStore, Sideloadly or Xcode.
+- **iOS:** grab `Fileshare-ios-unsigned-1.2.0.ipa` from Releases. It is unsigned, so sign it with
+  a free Apple ID through Sideloadly (7 days) or a paid developer account (1 year).
+  Steps: **[docs/INSTALL-IOS.md](docs/INSTALL-IOS.md)**.
 
 ### How it works
 
