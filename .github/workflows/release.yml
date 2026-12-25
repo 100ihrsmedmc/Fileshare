@@ -69,7 +69,8 @@ jobs:
   publish:
     name: Attach artifacts to the release
     needs: [android, ios]
-    if: startsWith(github.ref, 'refs/tags/')
+    # Publish whenever the APKs built: macOS runners are not available on every plan.
+    if: startsWith(github.ref, 'refs/tags/') && !cancelled() && needs.android.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
