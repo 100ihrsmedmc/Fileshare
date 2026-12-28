@@ -51,3 +51,11 @@ iOS needs macOS: `flutter build ios --release --no-codesign`, then wrap `Runner.
   completes real I/O futures.
 - Never log or commit the pairing code or keystore. `android/key.properties` and `*.jks` are
   git-ignored; see `docs/SIGNING.md`.
+
+## Build notes
+
+- Flutter lives at `/workspace/tools/flutter` (`export PATH=/workspace/tools/flutter/bin:$PATH`).
+- `macos-14` is rejected by this account ("configuration 'macos-14-arm64-us-default' is not supported"); the iOS job needs `macos-15` and can sit queued for 20+ minutes before a runner appears.
+- Release workflow: tag `v*` builds APKs on Linux and the unsigned IPA on macOS, then attaches whatever exists. The iOS job is failure-tolerant; re-run it from the Actions UI or `gh run rerun --failed`.
+- Skills live in `.agents/skills/` (vendored from OpenHands/extensions plus `unslop`).
+- Tests: `flutter test` (57 cases, including `test/cable_link_test.dart` which drives a fake iPhone through usbmux, lockdown and AFC).
