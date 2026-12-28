@@ -35,23 +35,12 @@ void main() {
     await tester.pumpWidget(FileshareApp(controller: controller));
     await tester.pump(const Duration(milliseconds: 60));
 
-    expect(find.text('iPhone over the cable'), findsOneWidget);
+    expect(find.text('Cable'), findsWidgets);
+    expect(find.text('Not connected'), findsOneWidget);
 
     await tester.tap(find.text('USB').last);
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Why a drive?'), findsOneWidget);
-
-    await tester.tap(find.text('Send').last);
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Nearby devices'), findsOneWidget);
-
-    await tester.tap(find.text('Receive').last);
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(Switch), findsWidgets);
-    expect(
-      find.textContaining(controller.pairingCode.substring(0, 3)),
-      findsWidgets,
-    );
 
     await tester.tap(find.text('Settings').last);
     await tester.pump(const Duration(milliseconds: 400));
@@ -63,7 +52,7 @@ void main() {
     expect(controller.settings.arabic, isTrue);
 
     // Every tab has to lay out cleanly in RTL too; an overflow fails the test.
-    for (final label in ['كيبل', 'واير', 'إرسال', 'استقبال', 'السجل', 'الإعدادات']) {
+    for (final label in ['كيبل', 'واير', 'السجل', 'الإعدادات']) {
       await tester.tap(find.text(label).last);
       await tester.pump(const Duration(milliseconds: 400));
       expect(tester.takeException(), isNull);

@@ -71,10 +71,11 @@ class PtpUsb {
     }
   }
 
-  static Future<CableTransport> open(int id) async {
+  static Future<CableTransport> open(int id, {String mode = 'ptp'}) async {
     try {
-      final info = await channel.invokeMethod<Map<Object?, Object?>>('open', {'id': id});
-      return CableTransport(name: (info?['name'] as String?) ?? 'USB camera');
+      final info = await channel
+          .invokeMethod<Map<Object?, Object?>>('open', {'id': id, 'mode': mode});
+      return CableTransport(name: (info?['name'] as String?) ?? 'USB device');
     } on MissingPluginException {
       throw const CableUnsupported();
     }
@@ -103,6 +104,18 @@ class CableTransport implements PtpTransport {
     final bytes = await PtpUsb.channel
         .invokeMethod<Uint8List>('read', {'length': length, 'timeout': timeoutMs});
     return bytes ?? Uint8List(0);
+  }
+
+  /// Switches the pipe to a TLS session, as lockdown asks after pairing.
+  Future<void> startTls() async {
+    if (_closed) throw PtpException('transport closed');
+    await PtpUsb.channel.invokeMethod<void>('tlsStart');
+  }
+
+  /// Drops back to plain framing so another usbmux port can be opened.
+  Future<void> stopTls() async {
+    if (_closed) return;
+    await PtpUsb.channel.invokeMethod<void>('tlsStop');
   }
 
   @override

@@ -4,8 +4,6 @@ import 'core/theme.dart';
 import 'state/controller.dart';
 import 'ui/cable_page.dart';
 import 'ui/history_page.dart';
-import 'ui/receive_page.dart';
-import 'ui/send_page.dart';
 import 'ui/settings_page.dart';
 import 'ui/usb_page.dart';
 import 'ui/widgets.dart';
@@ -60,8 +58,6 @@ class _RootScaffoldState extends State<RootScaffold> {
             children: const [
               CablePage(),
               UsbPage(),
-              SendPage(),
-              ReceivePage(),
               HistoryPage(),
               SettingsPage(),
             ],
@@ -80,16 +76,7 @@ class _RootScaffoldState extends State<RootScaffold> {
             icon: const Icon(Icons.usb),
             label: strings.tabUsb,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.near_me_outlined),
-            selectedIcon: const Icon(Icons.near_me),
-            label: strings.tabSend,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.download_outlined),
-            selectedIcon: const Icon(Icons.download),
-            label: strings.tabReceive,
-          ),
+
           NavigationDestination(
             icon: const Icon(Icons.history_outlined),
             selectedIcon: const Icon(Icons.history),
@@ -111,32 +98,13 @@ class _Backdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.bg,
-        gradient: RadialGradient(
-          center: Alignment(-0.85, -1.1),
-          radius: 1.25,
-          colors: [Color(0x223DDC97), Color(0x00070A0F)],
-        ),
-      ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: const Alignment(1.05, -0.35),
-            radius: 0.95,
-            colors: [
-              AppColors.violet.withValues(alpha: 0.10),
-              const Color(0x00070A0F),
-            ],
-          ),
-        ),
-      ),
+    return const DecoratedBox(
+      decoration: BoxDecoration(color: AppColors.bg),
+      child: SizedBox.expand(),
     );
   }
 }
 
-/// Shared header used by every tab.
 class PageHeader extends StatelessWidget {
   const PageHeader({
     super.key,

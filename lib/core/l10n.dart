@@ -22,6 +22,25 @@ class Strings {
         'Pull photos and videos off an iPhone with a USB-C or OTG cable. No internet, no pairing, no jailbreak.',
         'اسحب الصور والفيديو من الآيفون بكيبل USB-C أو OTG. بلا إنترنت، بلا إقران، بلا جيلبريك.',
       );
+  String get cableConnect => _t('Connect', 'اتصل');
+  String get cablePairHint => _t(
+        'Tap Trust on the iPhone screen, and keep it unlocked.',
+        'اضغط Trust على شاشة الآيفون، وخلّي الشاشة مفتوحة.',
+      );
+  String get cablePhotosTitle => _t('Photos and videos', 'الصور والفيديو');
+  String get cableFilesTitle => _t('Files on the iPhone app', 'ملفات تطبيق الآيفون');
+  String get cableCopyPhotos => _t('Copy to this phone', 'انسخ على هذا الهاتف');
+  String get cableSendFile => _t('Send a file to the iPhone', 'أرسل ملفاً إلى الآيفون');
+  String get cableEmpty => _t('Nothing here yet', 'ما في شي بعد');
+  String get cableIdle => _t('Not connected', 'غير متصل');
+  String get cableLinkLive => _t('Cable link active', 'الاتصال شغّال');
+  String cableStage(String stage) => _t('Working: $stage', 'جاري: $stage');
+  String get cableCameraFallback => _t('Camera mode instead', 'وضع الكاميرا بدلاً منه');
+  String get cableTrusted => _t('Paired', 'مُقرن');
+  String get cableFilesHint => _t(
+        'Anything you put in this app on the iPhone, and anything you send from here, moves over the cable.',
+        'أي ملف تحطه بتطبيق Fileshare على الآيفون، وأي ملف ترسله من هنا، ينتقل بالكيبل.',
+      );
   String get cableScan => _t('Find the iPhone', 'ابحث عن الآيفون');
   String get cableScanning => _t('Looking for a device…', 'جاري البحث عن جهاز…');
   String get cableNoDevices => _t(

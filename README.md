@@ -1,5 +1,12 @@
 # Fileshare
 
+> **2.0 — واير فقط.** التطبيق الآن: تبويب **كيبل** (آيفون ← أندرويد: صور، فيديو، وأي ملف عن طريق
+> مجلد التطبيق)، تبويب **واير** (فلاشة/SSD)، **السجل**، و**الإعدادات**. أُزيلت تبويبات الشبكة.
+>
+> **Cable only.** The app now pairs with the iPhone over USB, then moves photos, videos and any
+> other file through the app's Documents folder. Network tabs are gone.
+
+
 <p align="center">
   <img src="docs/icon.png" width="140" alt="Fileshare icon" />
 </p>

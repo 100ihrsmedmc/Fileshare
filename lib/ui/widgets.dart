@@ -76,12 +76,12 @@ class SectionLabel extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              text.toUpperCase(),
+              text,
               style: const TextStyle(
-                fontSize: 11.5,
-                letterSpacing: 1.4,
-                fontWeight: FontWeight.w700,
-                color: AppColors.muted,
+                fontSize: 12,
+                letterSpacing: 0,
+                fontWeight: FontWeight.w500,
+                color: AppColors.faint,
               ),
             ),
           ),
@@ -156,7 +156,7 @@ class DeviceAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gradient = platform == 'ios'
-        ? const LinearGradient(colors: [AppColors.violet, AppColors.cyan])
+        ? AppColors.sendGradient
         : AppColors.sendGradient;
     final initial = initialOf(label);
     return Opacity(

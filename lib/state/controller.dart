@@ -11,6 +11,8 @@ import '../net/client.dart';
 import '../net/discovery.dart';
 import '../net/protocol.dart';
 import '../net/server.dart';
+import '../cable/link.dart';
+import '../cable/pair_store.dart';
 import '../usb/drive.dart';
 
 class AppPaths {
@@ -210,6 +212,11 @@ class AppController extends ChangeNotifier {
   }
 
   DriveBridge get drive => DriveBridge(inboxDir: paths.receivedDir);
+
+  /// Pair record for the iPhone cable session, written once per device.
+  PairingStore get pairing => FilePairingStore(
+        File('${paths.supportDir.path}${Platform.pathSeparator}iphone_pair.json'),
+      );
 
   /// Cable workflow: files pulled off an iPhone over USB.
   DriveBridge get cable => DriveBridge(inboxDir: paths.receivedDir, label: 'iPhone');

@@ -37,6 +37,7 @@ class PtpUsbBridge(private val context: Context) : MethodChannel.MethodCallHandl
     private var usbInterface: UsbInterface? = null
     private var endpointIn: UsbEndpoint? = null
     private var endpointOut: UsbEndpoint? = null
+    private var tls: TlsPipe? = null
     private var permissionLatch: CountDownLatch? = null
     private var permissionGranted = false
 
@@ -52,13 +53,19 @@ class PtpUsbBridge(private val context: Context) : MethodChannel.MethodCallHandl
         when (call.method) {
             "devices" -> result.success(devices())
             "requestPermission" -> requestPermission(call.argument<Int>("id"), result)
-            "open" -> open(call.argument<Int>("id"), result)
+            "open" -> open(call.argument<Int>("id"), call.argument<String>("mode"), result)
             "write" -> write(call.argument<ByteArray>("data"), result)
             "read" -> read(
                 call.argument<Int>("length") ?: 0,
                 call.argument<Int>("timeout") ?: 2000,
                 result,
             )
+            "tlsStart" -> tlsStart(result)
+            "tlsStop" -> {
+                tls?.close()
+                tls = null
+                result.success(null)
+            }
             "close" -> {
                 close()
                 result.success(null)
@@ -115,12 +122,13 @@ class PtpUsbBridge(private val context: Context) : MethodChannel.MethodCallHandl
         }
     }
 
-    private fun open(id: Int?, result: MethodChannel.Result) {
+    private fun open(id: Int?, mode: String?, result: MethodChannel.Result) {
         close()
         val device = device(id) ?: return fail(result, "no such device")
         if (!usbManager.hasPermission(device)) return fail(result, "permission denied")
 
-        val intf = stillImageInterface(device) ?: device.getInterface(0)
+        val intf = if (mode == "mux") muxInterface(device) else stillImageInterface(device)
+        if (intf == null) return fail(result, "no matching USB interface")
         val conn = usbManager.openDevice(device) ?: return fail(result, "cannot open device")
         if (!conn.claimInterface(intf, true)) {
             conn.close()
@@ -158,9 +166,21 @@ class PtpUsbBridge(private val context: Context) : MethodChannel.MethodCallHandl
     }
 
     private fun write(data: ByteArray?, result: MethodChannel.Result) {
+        if (data == null) return fail(result, "no data")
+        val pipe = tls
+        if (pipe != null) {
+            worker.execute {
+                try {
+                    pipe.write(data)
+                    main.post { result.success(data.size) }
+                } catch (error: Exception) {
+                    main.post { result.error("tls", error.message ?: "TLS write failed", null) }
+                }
+            }
+            return
+        }
         val conn = connection ?: return fail(result, "not open")
         val ep = endpointOut ?: return fail(result, "not open")
-        if (data == null) return fail(result, "no data")
         worker.execute {
             var sent = 0
             while (sent < data.size) {
@@ -176,6 +196,19 @@ class PtpUsbBridge(private val context: Context) : MethodChannel.MethodCallHandl
     }
 
     private fun read(length: Int, timeout: Int, result: MethodChannel.Result) {
+        val pipe = tls
+        if (pipe != null) {
+            worker.execute {
+                val bytes = try {
+                    pipe.read(length)
+                } catch (error: Exception) {
+                    main.post { result.error("tls", error.message ?: "TLS read failed", null) }
+                    return@execute
+                }
+                main.post { result.success(bytes) }
+            }
+            return
+        }
         val conn = connection ?: return fail(result, "not open")
         val ep = endpointIn ?: return fail(result, "not open")
         worker.execute {
@@ -197,6 +230,8 @@ class PtpUsbBridge(private val context: Context) : MethodChannel.MethodCallHandl
     }
 
     private fun close() {
+        tls?.close()
+        tls = null
         val conn = connection ?: return
         val intf = usbInterface
         try {
@@ -214,6 +249,71 @@ class PtpUsbBridge(private val context: Context) : MethodChannel.MethodCallHandl
     private fun device(id: Int?): UsbDevice? {
         if (id == null) return null
         return usbManager.deviceList.values.firstOrNull { it.deviceId == id }
+    }
+
+    private fun muxInterface(device: UsbDevice): UsbInterface? {
+        for (i in 0 until device.interfaceCount) {
+            val intf = device.getInterface(i)
+            if (intf.interfaceClass == 0xFF && intf.interfaceSubclass == 0xFE &&
+                intf.interfaceProtocol == 0x02
+            ) {
+                return intf
+            }
+        }
+        for (i in 0 until device.interfaceCount) {
+            val intf = device.getInterface(i)
+            if (intf.interfaceClass == 0xFF && hasBulkPair(intf)) return intf
+        }
+        return null
+    }
+
+    private fun hasBulkPair(intf: UsbInterface): Boolean {
+        var input = false
+        var output = false
+        for (i in 0 until intf.endpointCount) {
+            val ep = intf.getEndpoint(i)
+            if (ep.type != UsbConstants.USB_ENDPOINT_XFER_BULK) continue
+            if (ep.direction == UsbConstants.USB_DIR_IN) input = true
+            if (ep.direction == UsbConstants.USB_DIR_OUT) output = true
+        }
+        return input && output
+    }
+
+    private fun tlsStart(result: MethodChannel.Result) {
+        if (connection == null || endpointIn == null || endpointOut == null) {
+            return fail(result, "open the device first")
+        }
+        worker.execute {
+            try {
+                val pipe = TlsPipe(context, ::rawWrite, ::rawRead)
+                pipe.handshake()
+                tls = pipe
+                main.post { result.success(null) }
+            } catch (error: Exception) {
+                main.post { result.error("tls", error.message ?: "TLS failed", null) }
+            }
+        }
+    }
+
+    private fun rawWrite(data: ByteArray): Int {
+        val conn = connection ?: return 0
+        val ep = endpointOut ?: return 0
+        var sent = 0
+        while (sent < data.size) {
+            val chunk = minOf(data.size - sent, 16 * 1024)
+            val wrote = conn.bulkTransfer(ep, data, sent, chunk, 5000)
+            if (wrote <= 0) break
+            sent += wrote
+        }
+        return sent
+    }
+
+    private fun rawRead(max: Int): ByteArray {
+        val conn = connection ?: return ByteArray(0)
+        val ep = endpointIn ?: return ByteArray(0)
+        val buffer = ByteArray(max)
+        val read = conn.bulkTransfer(ep, buffer, max, 4000)
+        return if (read > 0) buffer.copyOf(read) else ByteArray(0)
     }
 
     private fun stillImageInterface(device: UsbDevice): UsbInterface? {
