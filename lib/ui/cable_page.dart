@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../app.dart';
 import '../cable/afc.dart';
@@ -267,6 +268,7 @@ class _CablePageState extends State<CablePage> {
 
   @override
   Widget build(BuildContext context) {
+    if (Platform.isIOS) return const _IosSide();
     final strings = AppScope.of(context).strings;
     final connected = _link != null;
 
@@ -531,6 +533,112 @@ class _Chip extends StatelessWidget {
             style: const TextStyle(fontSize: 10, color: AppColors.faint),
           ),
       ],
+    );
+  }
+}
+
+/// On the iPhone the cable is driven from the other end: this app only needs
+/// to show, and hold, the files the Android side pulls.
+class _IosSide extends StatefulWidget {
+  const _IosSide();
+
+  @override
+  State<_IosSide> createState() => _IosSideState();
+}
+
+class _IosSideState extends State<_IosSide> {
+  List<File> _files = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final dir = await getApplicationDocumentsDirectory();
+    final files = dir.listSync().whereType<File>().toList()
+      ..sort((a, b) => a.path.compareTo(b.path));
+    if (mounted) setState(() => _files = files);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppScope.of(context).strings;
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
+        children: [
+          PageHeader(title: strings.tabCable, subtitle: strings.iosSideTitle),
+          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              border: Border.all(color: AppColors.line),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  strings.iosSideTitle,
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  strings.iosSideBody,
+                  style: const TextStyle(fontSize: 12, color: AppColors.faint, height: 1.6),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  strings.iosSideDropHint,
+                  style: const TextStyle(fontSize: 12, color: AppColors.muted, height: 1.6),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          SectionLabel(
+            strings.cableFilesTitle,
+            trailing: _files.isEmpty ? null : Text('${_files.length}',
+                style: const TextStyle(fontSize: 12, color: AppColors.faint)),
+          ),
+          if (_files.isEmpty)
+            Text(
+              strings.iosSideEmpty,
+              style: const TextStyle(color: AppColors.faint, fontSize: 12),
+            ),
+          for (final file in _files)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                children: [
+                  const Icon(Icons.insert_drive_file_outlined,
+                      size: 16, color: AppColors.faint),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      file.uri.pathSegments.last,
+                      style: const TextStyle(fontSize: 13),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Text(
+                    formatBytes(file.lengthSync()),
+                    style: const TextStyle(fontSize: 12, color: AppColors.faint),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: _load,
+            child: Text(strings.refresh),
+          ),
+        ],
+      ),
     );
   }
 }

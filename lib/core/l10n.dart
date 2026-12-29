@@ -22,6 +22,17 @@ class Strings {
         'Pull photos and videos off an iPhone with a USB-C or OTG cable. No internet, no pairing, no jailbreak.',
         'اسحب الصور والفيديو من الآيفون بكيبل USB-C أو OTG. بلا إنترنت، بلا إقران، بلا جيلبريك.',
       );
+  String get iosSideTitle => _t('This iPhone is the other end', 'هذا الآيفون هو الطرف الثاني');
+  String get iosSideBody => _t(
+        'Plug the cable into the Android phone, open Fileshare there and press Connect. This screen shows the files you drop here so the other side can pull them.',
+        'وصّل الكيبل بجهاز الأندرويد، وافتح Fileshare هناك واضغط اتصل. هذه الشاشة تعرض الملفات اللي تحطها هنا حتى يسحبها الطرف الثاني.',
+      );
+  String get iosSideDropHint => _t(
+        'Files sit in Files › On My iPhone › Fileshare.',
+        'الملفات تنحط في تطبيق Files › على آيفوني › Fileshare.',
+      );
+  String get iosSideEmpty => _t('This app folder is empty', 'مجلد التطبيق فاضي');
+  String get refresh => _t('Refresh', 'تحديث');
   String get cableConnect => _t('Connect', 'اتصل');
   String get cablePairHint => _t(
         'Tap Trust on the iPhone screen, and keep it unlocked.',
