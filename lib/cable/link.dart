@@ -87,7 +87,15 @@ class CableLink {
     }
 
     onStage?.call('lockdown');
-    await mux.connect(Lockdown.port);
+    for (var attempt = 0; ; attempt++) {
+      try {
+        await mux.connect(Lockdown.port);
+        break;
+      } on UsbmuxException {
+        if (attempt >= 2) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+      }
+    }
     final lockdown = Lockdown(mux);
     final type = await lockdown.queryType();
     if (type == null) throw CableException('the iPhone did not answer lockdown');
@@ -96,14 +104,32 @@ class CableLink {
     link.productVersion = (await lockdown.getValue('ProductVersion'))?.toString();
 
     var record = await store?.read();
-    if (record == null) {
-      onStage?.call('pair');
-      final reply = await lockdown.pair({
+
+    Future<void> pairNow() async {
+      final request = {
         'HostID': link.hostId,
         'SystemBUID': link.systemBuid,
         'HostCertificate': HostIdentity.certificate,
         'HostPrivateKey': HostIdentity.privateKey,
-      });
+      };
+      // iOS answers PairingDialogResponsePending while the Trust sheet is up;
+      // the same request has to be sent again until the user taps Trust.
+      final deadline = DateTime.now().add(const Duration(seconds: 120));
+      Map<String, dynamic> reply;
+      while (true) {
+        onStage?.call('pair');
+        try {
+          reply = await lockdown.pair(request);
+          break;
+        } on LockdownException catch (error) {
+          if (error.isTrustPending && DateTime.now().isBefore(deadline)) {
+            onStage?.call('trust');
+            await Future<void>.delayed(const Duration(seconds: 1));
+            continue;
+          }
+          rethrow;
+        }
+      }
       record = <String, dynamic>{
         'HostID': link.hostId,
         'SystemBUID': link.systemBuid,
@@ -113,12 +139,26 @@ class CableLink {
         'RootCertificate': _base64(reply['RootCertificate']),
         'EscrowBag': _base64(reply['EscrowBag']),
       };
-      await store?.write(record);
+      await store?.write(record!);
     }
 
+    if (record == null) await pairNow();
+
     onStage?.call('session');
-    final pairedHost = (record['HostID'] as String?) ?? link.hostId;
-    final secure = await lockdown.startSession(pairedHost);
+    bool secure;
+    try {
+      secure = await lockdown.startSession((record!['HostID'] as String?) ?? link.hostId);
+    } on LockdownException catch (error) {
+      // A record left behind by a reset or a newer iOS is refused; drop it and
+      // pair again instead of failing the whole transfer.
+      if (error.isStalePairing) {
+        await store?.clear();
+        await pairNow();
+        secure = await lockdown.startSession((record!['HostID'] as String?) ?? link.hostId);
+      } else {
+        rethrow;
+      }
+    }
     if (secure) await startTls();
     return link;
   }

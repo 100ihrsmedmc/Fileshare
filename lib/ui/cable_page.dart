@@ -93,8 +93,11 @@ class _CablePageState extends State<CablePage> {
       });
     } catch (error) {
       if (mounted) {
+        final text = '$error';
         setState(() {
-          _error = '$error';
+          _error = text.contains('no matching USB interface')
+              ? strings.cableNoInterface
+              : text;
           _stage = null;
         });
       }
@@ -259,7 +262,14 @@ class _CablePageState extends State<CablePage> {
   }
 
   String _banner(Strings strings) {
-    if (_stage != null) return strings.cableStage(_stage!);
+    switch (_stage) {
+      case 'trust':
+        return strings.cableStageTrust;
+      case 'pair':
+        return strings.cableStagePair;
+      case final stage?:
+        return strings.cableStage(stage);
+    }
     return _link == null ? strings.cablePairHint : strings.cableLinkLive;
   }
 
@@ -297,12 +307,21 @@ class _CablePageState extends State<CablePage> {
               _error!,
               style: const TextStyle(color: AppColors.amber, fontSize: 12, height: 1.5),
             ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                onPressed: _busy ? null : _cameraMode,
-                child: Text(strings.cableCameraFallback),
-              ),
+            Text(
+              strings.cableCableHint,
+              style: const TextStyle(color: AppColors.faint, fontSize: 12, height: 1.5),
+            ),
+            Row(
+              children: [
+                TextButton(
+                  onPressed: _busy ? null : _connect,
+                  child: Text(strings.cableRetry),
+                ),
+                TextButton(
+                  onPressed: _busy ? null : _cameraMode,
+                  child: Text(strings.cableCameraFallback),
+                ),
+              ],
             ),
           ],
           const SizedBox(height: 24),

@@ -57,6 +57,20 @@ class Strings {
   String get cableLinkLive => _t('Cable link active', 'الاتصال شغّال');
   String cableStage(String stage) => _t('Working: $stage', 'جاري: $stage');
   String get cableCameraFallback => _t('Camera mode instead', 'وضع الكاميرا بدلاً منه');
+  String get cableStageTrust => _t(
+        'Unlock the iPhone and tap Trust, then wait here',
+        'افتح قفل الآيفون واضغط Trust، وانتظر هنا',
+      );
+  String get cableStagePair => _t('Asking the iPhone to pair', 'جاري طلب الإقران من الآيفون');
+  String get cableRetry => _t('Try again', 'أعد المحاولة');
+  String get cableCableHint => _t(
+        'Use a data cable, not a charge-only one. Try another USB port and keep the iPhone unlocked.',
+        'استخدم كيبل بيانات (مو كيبل شحن فقط)، وجرّب منفذ USB ثاني، وخلّي قفل الآيفون مفتوح.',
+      );
+  String get cableNoInterface => _t(
+        'This device exposes no file interface. Replug it, or use a data cable.',
+        'هذا الجهاز ما يظهر منفذ ملفات. افصل الكيبل وارجع وصّله، أو استخدم كيبل بيانات.',
+      );
   String get cableTrusted => _t('Paired', 'مُقرن');
   String get cableFilesHint => _t(
         'Anything you put in this app on the iPhone, and anything you send from here, moves over the cable.',

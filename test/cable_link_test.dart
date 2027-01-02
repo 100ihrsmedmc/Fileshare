@@ -20,6 +20,9 @@ class FakeIphone implements PtpTransport {
   final Map<int, String> _openPath = <int, String>{};
   int _nextHandle = 1;
   int pairCount = 0;
+  int sessionCount = 0;
+  int pendingPairs = 0;
+  int staleSessions = 0;
   bool closed = false;
 
   @override
@@ -76,12 +79,21 @@ class FakeIphone implements PtpTransport {
         _sendPlist({'Key': request['Key'], 'Value': request['Key'] == 'DeviceName' ? 'iPhone 15 Pro' : '17.4'});
       case 'Pair':
         pairCount++;
+        if (pairCount <= pendingPairs) {
+          _sendPlist({'Error': 'PairingDialogResponsePending'});
+          return;
+        }
         _sendPlist({
           'DeviceCertificate': Uint8List.fromList([1, 2, 3]),
           'RootCertificate': Uint8List.fromList([4, 5, 6]),
           'EscrowBag': Uint8List.fromList([7, 8, 9]),
         });
       case 'StartSession':
+        sessionCount++;
+        if (sessionCount <= staleSessions) {
+          _sendPlist({'Error': 'InvalidHostID'});
+          return;
+        }
         _sendPlist({'EnableSessionSSL': true, 'SessionID': 'abc'});
       case 'StartService':
         final afc = request['Service'] == 'com.apple.afc';
@@ -247,6 +259,24 @@ void main() {
       final second = await connect(store);
       expect(second.deviceName, 'iPhone 15 Pro');
       expect(phone.pairCount, 1);
+    });
+
+    test('keeps asking while the Trust sheet is on screen', () async {
+      phone.pendingPairs = 2;
+      final store = MemoryPairingStore();
+      final link = await connect(store);
+      expect(link.deviceName, 'iPhone 15 Pro');
+      expect(phone.pairCount, 3);
+      expect(store.record, isNotNull);
+    });
+
+    test('drops a stale pair record and pairs again', () async {
+      final store = MemoryPairingStore({'HostID': 'old-host', 'SystemBUID': 'old'});
+      phone.staleSessions = 1;
+      final link = await connect(store);
+      expect(link.deviceName, 'iPhone 15 Pro');
+      expect(phone.pairCount, 1);
+      expect(store.record?['HostID'], isNot('old-host'));
     });
 
     test('lists the media area with sizes and folders', () async {

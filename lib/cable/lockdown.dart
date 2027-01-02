@@ -4,12 +4,17 @@ import 'plist.dart';
 import 'usbmux.dart';
 
 class LockdownException implements Exception {
-  LockdownException(this.message);
+  LockdownException(this.code);
 
-  final String message;
+  /// The `Error` string the device sends, for example
+  /// `PairingDialogResponsePending` while the Trust sheet is on screen.
+  final String code;
+
+  bool get isTrustPending => code == 'PairingDialogResponsePending';
+  bool get isStalePairing => code == 'InvalidHostID' || code == 'PairingDialogResponsePending';
 
   @override
-  String toString() => message;
+  String toString() => code;
 }
 
 /// The lockdown service. It authenticates this phone to the iPhone once, then
