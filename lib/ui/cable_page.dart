@@ -548,6 +548,7 @@ class _IosSide extends StatefulWidget {
 
 class _IosSideState extends State<_IosSide> {
   List<File> _files = const [];
+  Directory? _folder;
 
   @override
   void initState() {
@@ -555,11 +556,79 @@ class _IosSideState extends State<_IosSide> {
     _load();
   }
 
+  /// A hosted container (LiveContainer, TrollStore wrappers, SideStore) can move
+  /// the sandbox, so try every folder Flutter hands us before giving up.
+  Future<Directory?> _resolveFolder() async {
+    final candidates = <Directory>[];
+    try {
+      candidates.add(await getApplicationDocumentsDirectory());
+    } catch (_) {
+      // fall through to the other roots
+    }
+    try {
+      candidates.add(await getApplicationSupportDirectory());
+    } catch (_) {
+      // nothing to add
+    }
+    for (final candidate in candidates) {
+      try {
+        if (!candidate.existsSync()) candidate.createSync(recursive: true);
+        return candidate;
+      } catch (_) {
+        continue;
+      }
+    }
+    return null;
+  }
+
   Future<void> _load() async {
-    final dir = await getApplicationDocumentsDirectory();
-    final files = dir.listSync().whereType<File>().toList()
-      ..sort((a, b) => a.path.compareTo(b.path));
-    if (mounted) setState(() => _files = files);
+    final folder = await _resolveFolder();
+    if (folder == null) {
+      if (mounted) setState(() => _folder = null);
+      return;
+    }
+    List<File> files = const [];
+    try {
+      files = folder.listSync().whereType<File>().toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
+    } catch (_) {
+      files = const [];
+    }
+    if (mounted) {
+      setState(() {
+        _folder = folder;
+        _files = files;
+      });
+    }
+  }
+
+  Future<void> _addFiles() async {
+    final strings = AppScope.of(context).strings;
+    final folder = _folder ?? await _resolveFolder();
+    if (folder == null) {
+      if (mounted) showSnack(context, strings.iosFolderUnavailable);
+      return;
+    }
+    final picked = await FilePicker.pickFiles();
+    var added = 0;
+    for (final picked0 in picked) {
+      final path = picked0.path;
+      if (path == null) continue;
+      final name = path.split(Platform.pathSeparator).last;
+      final target = File('${folder.path}/$name');
+      if (target.absolute.path == File(path).absolute.path) {
+        added++;
+        continue;
+      }
+      try {
+        await File(path).copy(target.path);
+        added++;
+      } catch (_) {
+        continue;
+      }
+    }
+    await _load();
+    if (mounted && added > 0) showSnack(context, strings.iosAdded(added));
   }
 
   @override
@@ -595,6 +664,17 @@ class _IosSideState extends State<_IosSide> {
                 Text(
                   strings.iosSideDropHint,
                   style: const TextStyle(fontSize: 12, color: AppColors.muted, height: 1.6),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  strings.iosAddFileHint,
+                  style: const TextStyle(fontSize: 12, color: AppColors.faint, height: 1.6),
+                ),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: _addFiles,
+                  icon: const Icon(Icons.add, size: 16),
+                  label: Text(strings.iosAddFile),
                 ),
               ],
             ),

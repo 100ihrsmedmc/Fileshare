@@ -31,6 +31,16 @@ class Strings {
         'Files sit in Files › On My iPhone › Fileshare.',
         'الملفات تنحط في تطبيق Files › على آيفوني › Fileshare.',
       );
+  String get iosAddFile => _t('Add a file', 'أضف ملفاً');
+  String get iosAddFileHint => _t(
+        'Inside LiveContainer the app folder is hidden from Files, so pick the file here and it lands in the folder the cable reads.',
+        'داخل LiveContainer مجلد التطبيق مخفي عن تطبيق Files، فاختر الملف من هنا وينزل بالمجلد اللي يقرأه الكيبل.',
+      );
+  String iosAdded(int count) => _t('$count file(s) added', 'أُضيف $count ملف');
+  String get iosFolderUnavailable => _t(
+        'Could not open the app folder on this container',
+        'ما قدرت أفتح مجلد التطبيق في هذا الحاوية',
+      );
   String get iosSideEmpty => _t('This app folder is empty', 'مجلد التطبيق فاضي');
   String get refresh => _t('Refresh', 'تحديث');
   String get cableConnect => _t('Connect', 'اتصل');
